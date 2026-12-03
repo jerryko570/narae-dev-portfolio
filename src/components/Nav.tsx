@@ -6,11 +6,12 @@ const items = [
   { href: '/troubleshooting', label: 'troubleshooting' },
   { href: '/growth', label: 'growth' },
   { href: '/#career', label: 'career' },
+  { href: '/resume', label: 'resume' },
 ]
 
 export function Nav() {
   return (
-    <header className="sticky top-0 z-20 border-b border-line/70 bg-bg/80 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-line/70 bg-bg/80 backdrop-blur print:hidden">
       <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5">
         <Link href="/" className="shrink-0 font-mono text-sm text-fg">
           <span className="text-accent">~/</span>narae

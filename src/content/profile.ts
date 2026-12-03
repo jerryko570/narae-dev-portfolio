@@ -8,7 +8,7 @@ export const profile = {
   links: {
     github: 'https://github.com/jerryko570',
     blog: 'https://jerryko570.github.io/',
-    design: 'https://narae-ux-portfolio.vercel.app/',
+    design: 'https://narae-ux-portfolio.vercel.app/about',
   },
   githubUser: 'jerryko570',
 }

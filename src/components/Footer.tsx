@@ -2,7 +2,7 @@ import { profile } from '@/content/profile'
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line">
+    <footer className="mt-24 border-t border-line print:hidden">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-10 font-mono text-xs text-dim sm:flex-row sm:items-center sm:justify-between">
         <p>© 2026 {profile.nameEn} · Next.js · TypeScript · Tailwind CSS · Vercel</p>
         <div className="flex gap-5">

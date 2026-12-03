@@ -39,6 +39,9 @@ export default function Home() {
             <a href={profile.links.github} target="_blank" rel="noreferrer" className="rounded-md bg-accent px-4 py-2.5 font-medium text-bg transition-opacity hover:opacity-90">
               GitHub ↗
             </a>
+            <Link href="/resume" className="rounded-md border border-accent/40 px-4 py-2.5 text-accent transition-colors hover:border-accent">
+              Resume →
+            </Link>
             <a href={profile.links.design} target="_blank" rel="noreferrer" className="rounded-md border border-line px-4 py-2.5 text-fg transition-colors hover:border-dim">
               Design Portfolio ↗
             </a>
