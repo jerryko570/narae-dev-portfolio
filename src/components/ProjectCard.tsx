@@ -1,55 +1,72 @@
+import Image from 'next/image'
+import Link from 'next/link'
 import type { Project } from '@/content/projects'
 import { Tag } from './Section'
 
 export function ProjectCard({ project, wide = false }: { project: Project; wide?: boolean }) {
-  const { title, summary, period, kind, team, stack, links, highlights, featured } = project
+  const { slug, title, summary, period, kind, team, stack, links, image, featured, collab } = project
+  const href = `/projects/${slug}`
+  const row = (featured || wide) && image
   return (
     <article
-      className={`group flex min-w-0 flex-col rounded-xl border bg-surface p-6 transition-colors hover:border-dim ${
+      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-surface transition-colors hover:border-dim ${
         featured ? 'border-accent/30' : 'border-line'
-      } ${featured || wide ? 'md:col-span-2' : ''}`}
+      } ${featured || wide ? 'md:col-span-2' : ''} ${row ? 'md:flex-row' : ''}`}
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <Tag tone={kind === 'solo' ? 'accent' : 'info'}>{kind === 'solo' ? 'solo' : 'team'}</Tag>
-        <span className="font-mono text-xs text-dim">{period}</span>
-      </div>
-      <h3 className="mt-4 text-xl font-semibold text-fg">{title}</h3>
-      <p className="mt-1.5 text-[15px] leading-7 text-muted">{summary}</p>
-      <p className="mt-3 text-sm text-dim">{team}</p>
+      {image && (
+        <Link
+          href={href}
+          className={`block shrink-0 overflow-hidden border-line bg-raised ${row ? 'aspect-[16/10] border-b md:aspect-auto md:w-1/2 md:border-b-0 md:border-r' : 'aspect-[16/10] border-b'}`}
+          tabIndex={-1}
+          aria-hidden
+        >
+          <Image
+            src={image}
+            alt=""
+            width={1280}
+            height={800}
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+          />
+        </Link>
+      )}
 
-      <ul className="mt-4 flex flex-wrap gap-1.5">
-        {stack.map((s) => (
-          <li key={s}>
-            <Tag>{s}</Tag>
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <Tag tone={kind === 'solo' ? 'accent' : 'info'}>{kind}</Tag>
+          <span className="font-mono text-xs text-dim">{period}</span>
+          {collab.merged > 0 && <span className="font-mono text-xs text-dim">· PR {collab.merged}</span>}
+        </div>
+        <h3 className="mt-4 text-xl font-semibold text-fg">
+          <Link href={href} className="after:absolute after:inset-0 hover:text-accent">
+            {title}
+          </Link>
+        </h3>
+        <p className="mt-1.5 text-[15px] leading-7 text-muted">{summary}</p>
+        <p className="mt-3 text-sm text-dim">{team}</p>
 
-      <details className="mt-5 border-t border-line pt-4" open={featured}>
-        <summary className="cursor-pointer font-mono text-xs text-muted transition-colors hover:text-fg">
-          <span className="text-accent">▸</span> 한 일 {highlights.length}가지
-        </summary>
-        <ul className="mt-3 space-y-2.5">
-          {highlights.map((h) => (
-            <li key={h} className="flex gap-2.5 text-sm leading-6 text-fg/85">
-              <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden />
-              <span>{h}</span>
+        <ul className="mt-4 flex flex-wrap gap-1.5">
+          {stack.map((s) => (
+            <li key={s}>
+              <Tag>{s}</Tag>
             </li>
           ))}
         </ul>
-      </details>
 
-      <div className="mt-auto flex gap-4 pt-5 font-mono text-xs">
-        {links.github && (
-          <a href={links.github} target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-accent">
-            code ↗
-          </a>
-        )}
-        {links.demo && (
-          <a href={links.demo} target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-accent">
-            live ↗
-          </a>
-        )}
+        <div className="relative z-10 mt-auto flex flex-wrap gap-4 pt-6 font-mono text-xs">
+          <Link href={href} className="text-accent hover:underline">
+            상세 보기 →
+          </Link>
+          {links.demo && (
+            <a href={links.demo} target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-accent">
+              live ↗
+            </a>
+          )}
+          {links.github && (
+            <a href={links.github} target="_blank" rel="noreferrer" className="text-muted transition-colors hover:text-accent">
+              code ↗
+            </a>
+          )}
+        </div>
       </div>
     </article>
   )

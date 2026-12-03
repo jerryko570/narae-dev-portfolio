@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { profile, story, principles } from '@/content/profile'
-import { projects } from '@/content/projects'
+import { projects, collabTotals } from '@/content/projects'
+import { getLatestPosts } from '@/lib/blog'
 import { cases } from '@/content/troubleshooting'
 import { experience, education, awards, skills, githubStats } from '@/content/career'
 import { Section, Tag } from '@/components/Section'
@@ -9,7 +10,16 @@ import { CaseRow } from '@/components/CaseCard'
 import { GrowthHeatmap } from '@/components/GrowthHeatmap'
 import { GitHubCalendarClient } from '@/components/GitHubCalendarClient'
 
-export default function Home() {
+const workflow = [
+  { step: 'Issue', body: '작업 단위를 이슈로 먼저 정의 (템플릿: feature · bug · refactor)' },
+  { step: 'Branch', body: '이슈 번호가 들어간 브랜치 (feature/68/…)' },
+  { step: 'Commit', body: '이모지 컨벤션 + commitlint · husky · lint-staged 자동 검사' },
+  { step: 'PR', body: 'PR 템플릿: 작업 내용 · 변경 타입 · 셀프 체크리스트' },
+  { step: 'Review', body: '팀 프로젝트에서 팀원 PR 리뷰, 혼자서도 PR 단위로 머지' },
+]
+
+export default async function Home() {
+  const posts = await getLatestPosts(4)
   const solved = cases.filter((c) => c.status === 'solved').length
   const maxCommits = Math.max(...githubStats.map((g) => g.commits))
   const totalCommits = githubStats.reduce((s, g) => s + g.commits, 0)
@@ -103,10 +113,44 @@ export default function Home() {
         </div>
       </Section>
 
+      {/* Collaboration */}
+      <Section
+        id="workflow"
+        index="03"
+        label="how i work"
+        title="협업 방식"
+        description="혼자 하는 프로젝트도 팀처럼 진행합니다. 이슈에서 시작해 PR로 끝나는 흐름을 모든 레포에서 같은 규칙으로 지킵니다."
+      >
+        <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+          {[
+            { k: '머지된 PR', v: `${collabTotals.prs}건`, n: '6개 프로젝트 합계' },
+            { k: '팀원 PR 리뷰', v: `${collabTotals.reviews}건`, n: 'Global Nomad · TheJulge · 포트폴리오' },
+            { k: '팀 프로젝트', v: '3회', n: '프론트엔드 3~4명' },
+          ].map((s) => (
+            <div key={s.k} className="bg-surface px-5 py-4">
+              <p className="font-mono text-[11px] text-dim">{s.k}</p>
+              <p className="mt-1 text-2xl font-semibold text-fg">{s.v}</p>
+              <p className="mt-1 text-xs text-muted">{s.n}</p>
+            </div>
+          ))}
+        </div>
+        <ol className="mt-4 grid gap-3 md:grid-cols-5">
+          {workflow.map((w, i) => (
+            <li key={w.step} className="rounded-xl border border-line bg-surface p-4">
+              <p className="font-mono text-xs text-accent">
+                {String(i + 1).padStart(2, '0')} {w.step}
+              </p>
+              <p className="mt-2 text-sm leading-6 text-muted">{w.body}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 font-mono text-[11px] text-dim">PR·리뷰 수는 GitHub 검색 기준 (2026.12)</p>
+      </Section>
+
       {/* Troubleshooting */}
       <Section
         id="troubleshooting"
-        index="03"
+        index="04"
         label="troubleshooting"
         title="트러블슈팅 로그"
         description="버그를 만들지 않고, 실제 코드에서 찾아 증명합니다. 해결한 것과 진행 중인 것을 상태 그대로 공개합니다."
@@ -124,7 +168,7 @@ export default function Home() {
       {/* Growth */}
       <Section
         id="growth"
-        index="04"
+        index="05"
         label="growth tracker"
         title="학습도 측정합니다"
         description="실력을 8개 축으로 나누고 기준선(10.27)을 잡은 뒤, 매주 증거 한 줄로 변화를 기록합니다. 가장 정직한 지표는 AI 코치 개입 횟수입니다."
@@ -136,11 +180,34 @@ export default function Home() {
       </Section>
 
       {/* GitHub */}
-      <Section id="github" index="05" label="github" title="GitHub 활동">
+      <Section id="github" index="06" label="github" title="GitHub 활동 · 최근 학습 글">
         <div className="overflow-x-auto rounded-xl border border-line bg-surface p-5">
           <GitHubCalendarClient username={profile.githubUser} />
         </div>
-        <div className="mt-4 rounded-xl border border-line bg-surface p-5">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <div className="rounded-xl border border-line bg-surface p-5">
+          <p className="font-mono text-xs text-dim">최근 학습 글 · 블로그 자동 연동</p>
+          {posts.length > 0 ? (
+            <ul className="mt-3 divide-y divide-line">
+              {posts.map((post) => (
+                <li key={post.url}>
+                  <a href={post.url} target="_blank" rel="noreferrer" className="group block py-3">
+                    <p className="flex items-center gap-2 font-mono text-[11px] text-dim">
+                      <span>{post.date}</span>
+                      {post.category && <span className="text-accent/80">{post.category}</span>}
+                    </p>
+                    <p className="mt-1 text-sm leading-6 text-fg/90 group-hover:text-accent">{post.title}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-muted">
+              <a href={profile.links.blog} className="text-accent hover:underline">블로그에서 보기 ↗</a>
+            </p>
+          )}
+        </div>
+        <div className="rounded-xl border border-line bg-surface p-5">
           <p className="font-mono text-xs text-dim">본인 커밋 수 · 전체 브랜치 기준 (2026.12)</p>
           <ul className="mt-4 space-y-3">
             {githubStats.map((g) => (
@@ -156,10 +223,11 @@ export default function Home() {
             ))}
           </ul>
         </div>
+        </div>
       </Section>
 
       {/* Career */}
-      <Section id="career" index="06" label="career" title="경력">
+      <Section id="career" index="07" label="career" title="경력">
         <ol className="divide-y divide-line rounded-xl border border-line bg-surface">
           {experience.map((e) => (
             <li key={e.company} className="grid gap-2 p-5 sm:grid-cols-[150px_1fr] sm:gap-6">

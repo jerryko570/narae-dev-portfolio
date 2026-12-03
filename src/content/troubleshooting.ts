@@ -32,11 +32,11 @@ export const cases: Case[] = [
     status: 'solved',
     axis: '독립 디버깅',
     project: 'Butter Weather Shop',
-    symptom: '장바구니에서 주문하기를 누르면 POST /api/orders 가 500을 돌려주고 주문이 저장되지 않았습니다.',
+    symptom: '장바구니에서 주문하기를 누르면 주문 POST 요청이 500을 돌려주고 주문이 저장되지 않았습니다.',
     hypothesis:
       '브라우저 콘솔에는 분석 도구(PostHog) 경고가 섞여 있었지만, 에러의 출처부터 확인하기로 했습니다. 500은 서버 쪽 문제이므로 브라우저가 아니라 서버 터미널을 먼저 봤습니다.',
     evidence: [
-      'Network 탭: POST /api/orders → 500 확인',
+      'Network 탭: 주문 POST 요청 → 500 확인',
       '서버 터미널: service 에서 던진 "로그인 필요" 에러 메시지 발견',
       '스택 트레이스로 service → route 로 이어지는 throw 경로를 읽음',
     ],
